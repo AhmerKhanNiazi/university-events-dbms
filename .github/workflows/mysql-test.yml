@@ -27,8 +27,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install MySQL client
-        run: sudo apt-get update && sudo apt-get install -y mysql-client
+      - name: Ensure MySQL client
+        run: which mysql || (sudo apt-get update && sudo apt-get install -y default-mysql-client)
 
       - name: Run 01_schema.sql
         run: mysql -h 127.0.0.1 -u root < sql/01_schema.sql
