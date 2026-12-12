@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>University Events Management System — MySQL 3NF DBMS</title>
-  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
   <style>
     :root {
       --bg: #ffffff;
@@ -66,7 +65,7 @@
       background: var(--bg);
     }
     .card h2 { margin: 0 0 10px; font-size: 18px; }
-    .card h3 { margin: 16px 0 8px; font-size: 15px; color: var(--muted); }
+    .card h3 { margin: 18px 0 8px; font-size: 15px; color: var(--text); }
     pre {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -76,6 +75,7 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 13px;
       margin: 0;
+      white-space: pre;
     }
     .badge {
       display: inline-block;
@@ -86,7 +86,40 @@
       border: 1px solid var(--border);
       background: var(--surface);
       margin-right: 6px;
+      margin-bottom: 6px;
     }
+    .erd-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      padding: 16px;
+      margin-top: 12px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th {
+      background: var(--surface);
+      font-weight: 600;
+      color: var(--text);
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:nth-child(even) td { background: #fafafa; }
   </style>
 </head>
 <body>
@@ -95,13 +128,13 @@
     <p>3NF Relational Schema, Triggers, Stored Procedures, Views &amp; Live CI-Verified Query Outputs</p>
   </header>
   <main>
-    <div class="tabs">
-      <button class="tab-btn active" onclick="showTab('erd', this)">ERD &amp; 3NF Model</button>
-      <button class="tab-btn" onclick="showTab('outputs', this)">Live MySQL Outputs</button>
-      <button class="tab-btn" onclick="showTab('schema', this)">01_schema.sql</button>
-      <button class="tab-btn" onclick="showTab('seed', this)">02_seed_data.sql</button>
-      <button class="tab-btn" onclick="showTab('logic', this)">03_views_triggers_procedures.sql</button>
-      <button class="tab-btn" onclick="showTab('queries', this)">04_queries.sql</button>
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" role="tab" aria-selected="true" onclick="showTab('erd', this)">ERD &amp; 3NF Model</button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('outputs', this)">Live MySQL Outputs</button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('schema', this)">01_schema.sql</button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('seed', this)">02_seed_data.sql</button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('logic', this)">03_views_triggers_procedures.sql</button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="showTab('queries', this)">04_queries.sql</button>
     </div>
 
     <section id="erd" class="panel active">
@@ -114,52 +147,76 @@
           <span class="badge">2 Triggers</span>
           <span class="badge">2 Stored Procedures</span>
         </div>
-        <div class="mermaid" style="margin-top:16px;">
-erDiagram
-    venues ||--o{ events : "hosts"
-    users ||--o{ events : "organizes"
-    events ||--o{ registrations : "has"
-    users ||--o{ registrations : "registers"
-    events ||--o{ feedback : "receives"
-    users ||--o{ feedback : "submits"
+        <div class="erd-wrap">
+          <svg viewBox="0 0 980 430" width="980" height="430" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#52525b" />
+              </marker>
+            </defs>
 
-    venues {
-        int venue_id PK
-        varchar venue_name UK
-        varchar building
-        int max_capacity
-    }
-    users {
-        int user_id PK
-        varchar full_name
-        varchar email UK
-        varchar department
-        enum role
-    }
-    events {
-        int event_id PK
-        varchar title
-        int venue_id FK
-        int organizer_id FK
-        datetime start_datetime
-        datetime end_datetime
-        int registration_limit
-    }
-    registrations {
-        int registration_id PK
-        int event_id FK
-        int user_id FK
-        enum attendance_status
-        timestamp registered_at
-    }
-    feedback {
-        int feedback_id PK
-        int event_id FK
-        int user_id FK
-        tinyint rating
-        varchar comments
-        timestamp submitted_at
-    }
+            <path d="M 240 85 L 360 85" stroke="#52525b" stroke-width="1.6" fill="none" marker-end="url(#arrow)" />
+            <text x="275" y="77" font-size="11" fill="#52525b">1 : N (hosts)</text>
+
+            <path d="M 240 270 L 300 270 L 300 135 L 360 135" stroke="#52525b" stroke-width="1.6" fill="none" marker-end="url(#arrow)" />
+            <text x="250" y="210" font-size="11" fill="#52525b">1 : N (organizes)</text>
+
+            <path d="M 620 85 L 720 85" stroke="#52525b" stroke-width="1.6" fill="none" marker-end="url(#arrow)" />
+            <text x="645" y="77" font-size="11" fill="#52525b">1 : N</text>
+
+            <path d="M 620 150 L 670 150 L 670 285 L 720 285" stroke="#52525b" stroke-width="1.6" fill="none" marker-end="url(#arrow)" />
+            <text x="635" y="220" font-size="11" fill="#52525b">1 : N</text>
+
+            <path d="M 240 315 L 695 315 L 695 120 L 720 120" stroke="#52525b" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#arrow)" />
+            <path d="M 240 335 L 720 335" stroke="#52525b" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#arrow)" />
+
+            <rect x="20" y="20" width="220" height="135" rx="6" fill="#ffffff" stroke="#18181b" stroke-width="1.5" />
+            <rect x="20" y="20" width="220" height="30" rx="6" fill="#18181b" />
+            <text x="32" y="40" font-size="13" font-weight="600" fill="#ffffff">venues</text>
+            <text x="32" y="70" font-size="12" fill="#18181b">PK  venue_id (INT)</text>
+            <text x="32" y="92" font-size="12" fill="#18181b">UK  venue_name (VARCHAR)</text>
+            <text x="32" y="114" font-size="12" fill="#52525b">    building (VARCHAR)</text>
+            <text x="32" y="136" font-size="12" fill="#52525b">    max_capacity (INT)</text>
+
+            <rect x="20" y="210" width="220" height="160" rx="6" fill="#ffffff" stroke="#18181b" stroke-width="1.5" />
+            <rect x="20" y="210" width="220" height="30" rx="6" fill="#18181b" />
+            <text x="32" y="230" font-size="13" font-weight="600" fill="#ffffff">users</text>
+            <text x="32" y="260" font-size="12" fill="#18181b">PK  user_id (INT)</text>
+            <text x="32" y="282" font-size="12" fill="#52525b">    full_name (VARCHAR)</text>
+            <text x="32" y="304" font-size="12" fill="#18181b">UK  email (VARCHAR)</text>
+            <text x="32" y="326" font-size="12" fill="#52525b">    department (VARCHAR)</text>
+            <text x="32" y="348" font-size="12" fill="#52525b">    role (ENUM)</text>
+
+            <rect x="360" y="20" width="260" height="205" rx="6" fill="#ffffff" stroke="#18181b" stroke-width="1.5" />
+            <rect x="360" y="20" width="260" height="30" rx="6" fill="#18181b" />
+            <text x="372" y="40" font-size="13" font-weight="600" fill="#ffffff">events</text>
+            <text x="372" y="70" font-size="12" fill="#18181b">PK  event_id (INT)</text>
+            <text x="372" y="92" font-size="12" fill="#52525b">    title (VARCHAR)</text>
+            <text x="372" y="114" font-size="12" fill="#18181b">FK  venue_id -&gt; venues</text>
+            <text x="372" y="136" font-size="12" fill="#18181b">FK  organizer_id -&gt; users</text>
+            <text x="372" y="158" font-size="12" fill="#52525b">    start_datetime (DATETIME)</text>
+            <text x="372" y="180" font-size="12" fill="#52525b">    end_datetime (DATETIME)</text>
+            <text x="372" y="202" font-size="12" fill="#52525b">    registration_limit (INT)</text>
+
+            <rect x="720" y="20" width="240" height="160" rx="6" fill="#ffffff" stroke="#18181b" stroke-width="1.5" />
+            <rect x="720" y="20" width="240" height="30" rx="6" fill="#18181b" />
+            <text x="732" y="40" font-size="13" font-weight="600" fill="#ffffff">registrations</text>
+            <text x="732" y="70" font-size="12" fill="#18181b">PK  registration_id (INT)</text>
+            <text x="732" y="92" font-size="12" fill="#18181b">FK  event_id -&gt; events</text>
+            <text x="732" y="114" font-size="12" fill="#18181b">FK  user_id -&gt; users</text>
+            <text x="732" y="136" font-size="12" fill="#52525b">    attendance_status (ENUM)</text>
+            <text x="732" y="158" font-size="12" fill="#52525b">UK  (event_id, user_id)</text>
+
+            <rect x="720" y="220" width="240" height="175" rx="6" fill="#ffffff" stroke="#18181b" stroke-width="1.5" />
+            <rect x="720" y="220" width="240" height="30" rx="6" fill="#18181b" />
+            <text x="732" y="240" font-size="13" font-weight="600" fill="#ffffff">feedback</text>
+            <text x="732" y="270" font-size="12" fill="#18181b">PK  feedback_id (INT)</text>
+            <text x="732" y="292" font-size="12" fill="#18181b">FK  event_id -&gt; events</text>
+            <text x="732" y="314" font-size="12" fill="#18181b">FK  user_id -&gt; users</text>
+            <text x="732" y="336" font-size="12" fill="#52525b">    rating (TINYINT 1..5)</text>
+            <text x="732" y="358" font-size="12" fill="#52525b">    comments (VARCHAR)</text>
+            <text x="732" y="380" font-size="12" fill="#52525b">UK  (event_id, user_id)</text>
+          </svg>
         </div>
       </div>
     </section>
@@ -168,37 +225,126 @@ erDiagram
       <div class="card">
         <h2>Live MySQL 8.4 Execution Output</h2>
         <p style="color:var(--muted);font-size:14px;">Generated automatically by GitHub Actions against MySQL 8.4 on every push.</p>
-        <pre id="live-output">Loading live MySQL output...</pre>
+        <div id="live-tables">Loading live MySQL output...</div>
       </div>
     </section>
 
-    <section id="schema" class="panel"><div class="card"><h2>sql/01_schema.sql</h2><pre id="sql-01"></pre></div></section>
-    <section id="seed" class="panel"><div class="card"><h2>sql/02_seed_data.sql</h2><pre id="sql-02"></pre></div></section>
-    <section id="logic" class="panel"><div class="card"><h2>sql/03_views_triggers_procedures.sql</h2><pre id="sql-03"></pre></div></section>
-    <section id="queries" class="panel"><div class="card"><h2>sql/04_queries.sql</h2><pre id="sql-04"></pre></div></section>
+    <section id="schema" class="panel"><div class="card"><h2>sql/01_schema.sql</h2><pre id="sql-01">Loading...</pre></div></section>
+    <section id="seed" class="panel"><div class="card"><h2>sql/02_seed_data.sql</h2><pre id="sql-02">Loading...</pre></div></section>
+    <section id="logic" class="panel"><div class="card"><h2>sql/03_views_triggers_procedures.sql</h2><pre id="sql-03">Loading...</pre></div></section>
+    <section id="queries" class="panel"><div class="card"><h2>sql/04_queries.sql</h2><pre id="sql-04">Loading...</pre></div></section>
   </main>
 
   <script>
-    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
     function showTab(id, btn) {
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
       document.getElementById(id).classList.add('active');
       btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
     }
-    async function loadText(url, elId) {
+
+    async function loadSql(url, elId) {
+      const el = document.getElementById(elId);
       try {
         const res = await fetch(url);
-        document.getElementById(elId).textContent = res.ok ? await res.text() : 'Not available yet.';
-      } catch {
-        document.getElementById(elId).textContent = 'Unable to load file.';
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        el.textContent = await res.text();
+      } catch (err) {
+        el.textContent = 'Failed to load ' + url + ': ' + err.message;
       }
     }
-    loadText('mysql_output.txt', 'live-output');
-    loadText('sql/01_schema.sql', 'sql-01');
-    loadText('sql/02_seed_data.sql', 'sql-02');
-    loadText('sql/03_views_triggers_procedures.sql', 'sql-03');
-    loadText('sql/04_queries.sql', 'sql-04');
+
+    function parseAsciiTables(raw) {
+      const lines = raw.split(/\r?\n/);
+      const tables = [];
+      let current = [];
+      for (const line of lines) {
+        if (line.startsWith('+') || line.startsWith('|')) {
+          current.push(line);
+        } else if (current.length > 0) {
+          tables.push(current);
+          current = [];
+        }
+      }
+      if (current.length > 0) tables.push(current);
+      return tables.map(block => {
+        const rows = block
+          .filter(l => l.startsWith('|'))
+          .map(l => l.slice(1, -1).split('|').map(c => c.trim()));
+        return rows;
+      }).filter(rows => rows.length > 0);
+    }
+
+    const queryTitles = [
+      '1. Upcoming Events (v_public_events)',
+      '2. Registered Users for Event #4 (after sp_register_user_for_event)',
+      '3. Feedback for Event #1 (after sp_submit_feedback)',
+      '4. Search & Filter by Name or Venue',
+      '5. Sort Events by Venue & Start Date',
+      '6. Average Ratings of Past Events',
+      '7. Event-wise Feedback Statistics (v_event_feedback_stats)',
+      '8. Past Events Rated Above Overall Average (Subquery)',
+      '9. Dynamic Event Status Tracking (Upcoming / Ongoing / Completed)'
+    ];
+
+    async function loadLiveOutputs() {
+      const container = document.getElementById('live-tables');
+      try {
+        const res = await fetch('mysql_output.txt');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        const tables = parseAsciiTables(text);
+        if (tables.length === 0) {
+          container.innerHTML = '<pre>' + text.replace(/</g, '&lt;') + '</pre>';
+          return;
+        }
+        container.innerHTML = '';
+        tables.forEach((rows, idx) => {
+          const h3 = document.createElement('h3');
+          h3.textContent = queryTitles[idx] || ('Query Result #' + (idx + 1));
+          container.appendChild(h3);
+
+          const wrap = document.createElement('div');
+          wrap.className = 'table-wrap';
+          const tbl = document.createElement('table');
+          const thead = document.createElement('thead');
+          const hr = document.createElement('tr');
+          rows[0].forEach(col => {
+            const th = document.createElement('th');
+            th.textContent = col;
+            hr.appendChild(th);
+          });
+          thead.appendChild(hr);
+          tbl.appendChild(thead);
+
+          const tbody = document.createElement('tbody');
+          rows.slice(1).forEach(r => {
+            const tr = document.createElement('tr');
+            r.forEach(cell => {
+              const td = document.createElement('td');
+              td.textContent = cell;
+              tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+          });
+          tbl.appendChild(tbody);
+          wrap.appendChild(tbl);
+          container.appendChild(wrap);
+        });
+      } catch (err) {
+        container.textContent = 'Failed to load live MySQL output: ' + err.message;
+      }
+    }
+
+    loadLiveOutputs();
+    loadSql('sql/01_schema.sql', 'sql-01');
+    loadSql('sql/02_seed_data.sql', 'sql-02');
+    loadSql('sql/03_views_triggers_procedures.sql', 'sql-03');
+    loadSql('sql/04_queries.sql', 'sql-04');
   </script>
 </body>
 </html>
