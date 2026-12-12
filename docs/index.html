@@ -262,20 +262,25 @@
       const lines = raw.split(/\r?\n/);
       const tables = [];
       let current = [];
+      let borderCount = 0;
       for (const line of lines) {
-        if (line.startsWith('+') || line.startsWith('|')) {
+        if (line.startsWith('+')) {
           current.push(line);
-        } else if (current.length > 0) {
-          tables.push(current);
-          current = [];
+          borderCount++;
+          if (borderCount === 3) {
+            tables.push(current);
+            current = [];
+            borderCount = 0;
+          }
+        } else if (line.startsWith('|')) {
+          current.push(line);
         }
       }
       if (current.length > 0) tables.push(current);
       return tables.map(block => {
-        const rows = block
+        return block
           .filter(l => l.startsWith('|'))
           .map(l => l.slice(1, -1).split('|').map(c => c.trim()));
-        return rows;
       }).filter(rows => rows.length > 0);
     }
 
