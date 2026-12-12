@@ -1,0 +1,43 @@
+name: MySQL University Events CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  run-mysql-scripts:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: yes
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install MySQL client
+        run: sudo apt-get update && sudo apt-get install -y mysql-client
+
+      - name: Run 01_schema.sql
+        run: mysql -h 127.0.0.1 -u root < sql/01_schema.sql
+
+      - name: Run 02_seed_data.sql
+        run: mysql -h 127.0.0.1 -u root < sql/02_seed_data.sql
+
+      - name: Run 03_views_triggers_procedures.sql
+        run: mysql -h 127.0.0.1 -u root < sql/03_views_triggers_procedures.sql
+
+      - name: Run 04_queries.sql
+        run: mysql -h 127.0.0.1 -u root --table < sql/04_queries.sql
