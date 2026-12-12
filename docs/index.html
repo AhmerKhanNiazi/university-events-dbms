@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>University Events Management System — MySQL 3NF DBMS</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f7f5;
+      --border: #e4e4e7;
+      --text: #18181b;
+      --muted: #52525b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 24px 32px;
+    }
+    header h1 { margin: 0 0 6px; font-size: 24px; }
+    header p { margin: 0; color: var(--muted); font-size: 14px; }
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .tab-btn.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      background: var(--bg);
+    }
+    .card h2 { margin: 0 0 10px; font-size: 18px; }
+    .card h3 { margin: 16px 0 8px; font-size: 15px; color: var(--muted); }
+    pre {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      margin: 0;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-right: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>University Events Management System (MySQL 8.4)</h1>
+    <p>3NF Relational Schema, Triggers, Stored Procedures, Views &amp; Live CI-Verified Query Outputs</p>
+  </header>
+  <main>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('erd', this)">ERD &amp; 3NF Model</button>
+      <button class="tab-btn" onclick="showTab('outputs', this)">Live MySQL Outputs</button>
+      <button class="tab-btn" onclick="showTab('schema', this)">01_schema.sql</button>
+      <button class="tab-btn" onclick="showTab('seed', this)">02_seed_data.sql</button>
+      <button class="tab-btn" onclick="showTab('logic', this)">03_views_triggers_procedures.sql</button>
+      <button class="tab-btn" onclick="showTab('queries', this)">04_queries.sql</button>
+    </div>
+
+    <section id="erd" class="panel active">
+      <div class="card">
+        <h2>Entity Relationship Diagram (3NF)</h2>
+        <div>
+          <span class="badge">MySQL 8.4</span>
+          <span class="badge">5 Normalized Tables</span>
+          <span class="badge">2 Views</span>
+          <span class="badge">2 Triggers</span>
+          <span class="badge">2 Stored Procedures</span>
+        </div>
+        <div class="mermaid" style="margin-top:16px;">
+erDiagram
+    venues ||--o{ events : "hosts"
+    users ||--o{ events : "organizes"
+    events ||--o{ registrations : "has"
+    users ||--o{ registrations : "registers"
+    events ||--o{ feedback : "receives"
+    users ||--o{ feedback : "submits"
+
+    venues {
+        int venue_id PK
+        varchar venue_name UK
+        varchar building
+        int max_capacity
+    }
+    users {
+        int user_id PK
+        varchar full_name
+        varchar email UK
+        varchar department
+        enum role
+    }
+    events {
+        int event_id PK
+        varchar title
+        int venue_id FK
+        int organizer_id FK
+        datetime start_datetime
+        datetime end_datetime
+        int registration_limit
+    }
+    registrations {
+        int registration_id PK
+        int event_id FK
+        int user_id FK
+        enum attendance_status
+        timestamp registered_at
+    }
+    feedback {
+        int feedback_id PK
+        int event_id FK
+        int user_id FK
+        tinyint rating
+        varchar comments
+        timestamp submitted_at
+    }
+        </div>
+      </div>
+    </section>
+
+    <section id="outputs" class="panel">
+      <div class="card">
+        <h2>Live MySQL 8.4 Execution Output</h2>
+        <p style="color:var(--muted);font-size:14px;">Generated automatically by GitHub Actions against MySQL 8.4 on every push.</p>
+        <pre id="live-output">Loading live MySQL output...</pre>
+      </div>
+    </section>
+
+    <section id="schema" class="panel"><div class="card"><h2>sql/01_schema.sql</h2><pre id="sql-01"></pre></div></section>
+    <section id="seed" class="panel"><div class="card"><h2>sql/02_seed_data.sql</h2><pre id="sql-02"></pre></div></section>
+    <section id="logic" class="panel"><div class="card"><h2>sql/03_views_triggers_procedures.sql</h2><pre id="sql-03"></pre></div></section>
+    <section id="queries" class="panel"><div class="card"><h2>sql/04_queries.sql</h2><pre id="sql-04"></pre></div></section>
+  </main>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+    function showTab(id, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+    async function loadText(url, elId) {
+      try {
+        const res = await fetch(url);
+        document.getElementById(elId).textContent = res.ok ? await res.text() : 'Not available yet.';
+      } catch {
+        document.getElementById(elId).textContent = 'Unable to load file.';
+      }
+    }
+    loadText('mysql_output.txt', 'live-output');
+    loadText('sql/01_schema.sql', 'sql-01');
+    loadText('sql/02_seed_data.sql', 'sql-02');
+    loadText('sql/03_views_triggers_procedures.sql', 'sql-03');
+    loadText('sql/04_queries.sql', 'sql-04');
+  </script>
+</body>
+</html>

@@ -7,6 +7,15 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
   run-mysql-scripts:
     runs-on: ubuntu-latest
@@ -39,5 +48,30 @@ jobs:
       - name: Run 03_views_triggers_procedures.sql
         run: mysql -h 127.0.0.1 -u root < sql/03_views_triggers_procedures.sql
 
-      - name: Run 04_queries.sql
-        run: mysql -h 127.0.0.1 -u root --table < sql/04_queries.sql
+      - name: Run 04_queries.sql and capture output
+        run: |
+          mkdir -p docs/sql
+          cp sql/*.sql docs/sql/
+          mysql -h 127.0.0.1 -u root --table < sql/04_queries.sql | tee docs/mysql_output.txt
+
+      - name: Setup Pages
+        if: github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: run-mysql-scripts
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
